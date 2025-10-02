@@ -1,0 +1,837 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>INCLU+</title>
+  <meta name="description" content="SENAI CETCC" />
+
+  <style>
+    :root{
+      --bg: #ffffff; --text:#111827; --muted:#6b7280;
+      --md-primary:#1565c0; --md-accent:#00bfa5; --md-warn:#ffb300;
+      /* Paleta por seção */
+      --c-conceitos:#3949ab;   /* indigo */
+      --c-convivencia:#00897b; /* teal */
+      --c-lbi:#ef6c00;         /* orange */
+      --c-visual:#512da8;      /* deep purple */
+      --c-fisica:#2e7d32;      /* green */
+      --c-auditiva:#ad1457;    /* pink */
+      --c-intelectual:#6a1b9a; /* purple */
+      --c-psico:#c62828;       /* red */
+      --c-multiplas:#546e7a;   /* blue grey */
+    }
+    [data-theme="high-contrast"]{
+      --bg:#000; --text:#fff; --muted:#d1d5db; --md-primary:#ffff00; --md-accent:#00ff00; --md-warn:#ff00ff;
+      --c-conceitos:#ffff00; --c-convivencia:#00ff00; --c-lbi:#ff00ff;
+      --c-visual:#00ffff; --c-fisica:#ffa500; --c-auditiva:#ff1493; --c-intelectual:#7fff00; --c-psico:#ff4500; --c-multiplas:#1e90ff;
+    }
+
+    body{margin:0;padding:1rem;font-family:Inter, system-ui, -apple-system, "Segoe UI", Roboto, Arial;line-height:1.5;background:var(--bg);color:var(--text)}
+    .container{max-width:1200px;margin:0 auto}
+    header{display:flex;gap:1rem;align-items:center}
+    header h1{margin:0;font-size:1.35rem}
+
+    .status{display:flex;gap:.5rem;align-items:center;margin-left:auto}
+    .badge{background:var(--md-warn);color:#111;border-radius:999px;padding:.25rem .6rem;font-weight:700}
+
+    .controls{margin-top:.75rem;display:flex;gap:.5rem;flex-wrap:wrap}
+    .btn{background:var(--md-primary);color:#fff;border:0;border-radius:10px;padding:.5rem .75rem;cursor:pointer}
+    .btn.secondary{background:var(--md-accent)}
+    .btn.ghost{background:transparent;border:2px solid var(--md-primary);color:var(--md-primary)}
+    .btn:disabled{opacity:.5;cursor:not-allowed}
+
+    .tabs{margin-top:1rem;border:1px solid #e5e7eb;border-radius:12px;overflow:hidden}
+    .tab-list{display:flex}
+    .tab-list button{flex:1;padding:.9rem;border:0;color:#fff;font-weight:700;cursor:pointer}
+    .tab-list button[aria-selected="true"]{outline:3px solid var(--md-accent);outline-offset:-3px}
+    .tab-panel{padding:1rem}
+
+    /* cores das faixas de abas */
+    .bar-conceitos{background:var(--c-conceitos)}
+    .bar-convivencia{background:var(--c-convivencia)}
+    .bar-lbi{background:var(--c-lbi)}
+
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+    .card{background:rgba(0,0,0,.03);border-radius:12px;padding:1rem}
+
+    .option{padding:.5rem;border:1px solid #d1d5db;border-radius:8px;background:#fff;cursor:pointer}
+    .option[aria-pressed="true"]{outline:3px solid var(--md-accent);border:1px solid transparent}
+
+    .skip-link{position:absolute;left:-9999px}
+    .skip-link:focus{left:1rem;top:1rem;padding:.5rem;background:#fff;border:2px solid var(--md-primary)}
+
+    .open-dyslexic{font-family:'OpenDyslexic', Arial, sans-serif}
+    footer{margin-top:1.25rem;color:var(--muted)}
+
+    /* subtabs (convivência) */
+    .subtabs{margin-top:.5rem}
+    .subtabs .tab-list{border-top:1px solid #e5e7eb}
+    .chip{display:inline-block;border-radius:999px;padding:.15rem .5rem;margin-left:.35rem;font-size:.8rem;background:rgba(0,0,0,.06)}
+
+    /* Estilo para o Certificado */
+    .certificado {
+        font-family: 'Times New Roman', serif;
+        border: 10px solid var(--md-primary);
+        padding: 40px;
+        margin: 20px auto;
+        width: 100%;
+        max-width: 800px;
+        box-sizing: border-box;
+        text-align: center;
+        background: linear-gradient(to bottom, var(--bg) 0%, #f0f0f0 100%);
+        box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        position: relative;
+    }
+    .certificado h1 {
+        font-size: 2.5rem;
+        color: var(--c-lbi);
+        text-transform: uppercase;
+        margin-bottom: 5px;
+        border-bottom: 2px solid var(--c-lbi);
+        padding-bottom: 10px;
+    }
+    .certificado p {
+        font-size: 1.1rem;
+        line-height: 1.6;
+        color: var(--text);
+    }
+    .certificado .nome-aluno {
+        font-size: 2rem;
+        color: var(--c-convivencia);
+        font-weight: bold;
+        margin: 20px 0;
+        text-transform: capitalize;
+    }
+    .certificado .assinatura {
+        margin-top: 50px;
+        text-align: center;
+    }
+    .certificado .assinatura p {
+        margin: 0;
+        font-style: italic;
+    }
+    .certificado .logo {
+        position: absolute;
+        top: 20px;
+        right: 20px;
+        font-size: 1.5rem;
+        font-weight: bold;
+        color: var(--md-accent);
+    }
+    .certificado .footer-text {
+        font-size: 0.9rem;
+        color: var(--muted);
+        margin-top: 10px;
+    }
+  </style>
+
+  <link rel="preload" href="https://cdn.jsdelivr.net/gh/antijingoist/OpenDyslexic/OpenDyslexic-Regular.otf" as="font" type="font/otf" crossorigin>
+  <style>@font-face{font-family:'OpenDyslexic';src:url('https://cdn.jsdelivr.net/gh/antijingoist/OpenDyslexic/OpenDyslexic-Regular.otf') format('opentype');}</style>
+</head>
+<body>
+  <a class="skip-link" href="#main">Pular para o conteúdo</a>
+  <div class="container" id="app">
+    <header>
+      <div>
+        <h1>INCLU+</h1>
+        <div class="muted">Conceitos oficiais, dicas de convivência e consultas à LBI — com acessibilidade total.</div>
+      </div>
+      <div class="status" aria-live="polite">
+        <div class="badge" id="points">Pontos: 0</div>
+        <div class="chip" id="level">Nível: Iniciante</div>
+        <button class="btn" id="ttsToggle" aria-pressed="false" title="Ler em voz alta">🔊 Ler</button>
+      </div>
+    </header>
+
+    <div class="controls" role="region" aria-label="Controles de acessibilidade">
+      <label for="fontSize">Tamanho da fonte</label>
+      <input id="fontSize" type="range" min="12" max="28" value="16" aria-valuemin="12" aria-valuemax="28" aria-label="Tamanho da fonte">
+      <button class="btn secondary" id="increase" title="Aumentar fonte">A+</button>
+      <button class="btn" id="decrease" title="Diminuir fonte">A-</button>
+      <button class="btn" id="contrastToggle">Alto contraste</button>
+      <button class="btn" id="dyslexicToggle">Fonte disléxica</button>
+      <button class="btn" id="playNarration">Narrar seção</button>
+      <button class="btn" id="resetApp">Reiniciar Experiência</button>
+    </div>
+
+    <div vw class="enabled">
+      <div vw-access-button class="active"></div>
+      <div vw-plugin-wrapper>
+        <div class="vw-plugin-top-wrapper"></div>
+      </div>
+    </div>
+
+    <main id="main">
+      <div class="tabs" id="conceitosSection">
+        <div class="tab-list bar-conceitos" role="tablist" aria-label="Conceitos e Barreiras">
+          <button role="tab" aria-selected="true" aria-controls="conceitos">Conceitos</button>
+          <button role="tab" aria-selected="false" aria-controls="conceitos-acessibilidade">Acessibilidade</button>
+          <button role="tab" aria-selected="false" aria-controls="conceitos-barreiras">Barreiras</button>
+          <button role="tab" aria-selected="false" aria-controls="conceitos-quiz">Dinâmica</button>
+        </div>
+
+        <section id="conceitos" class="tab-panel" role="tabpanel">
+          <h2>Conceito de Deficiência</h2>
+          <p><strong>Visão médica</strong>: enfatiza condições de saúde e funcionalidade corporal (classificações clínicas como CID), focando diagnóstico e reabilitação.</p>
+          <p><strong>Visão social</strong>: considera que a deficiência emerge da interação entre impedimentos de longo prazo e as barreiras do ambiente; portanto, a sociedade deve eliminar barreiras para garantir participação plena.</p>
+
+          <h3>Lei Brasileira de Inclusão (LBI — Lei nº 13.146/2015)</h3>
+          <p><strong>Definição de pessoa com deficiência</strong> (síntese): pessoa com impedimento de longo prazo de natureza física, mental, intelectual ou sensorial, o qual, em interação com uma ou mais barreiras, pode obstruir sua participação plena e efetiva na sociedade em igualdade de condições com as demais pessoas.</p>
+
+          <h3>Tecnologia Assistiva</h3>
+          <p>Produtos, equipamentos, dispositivos, metodologias e serviços que promovem funcionalidade e autonomia: leitores de tela, LIBRAS, ampliação, braille, cadeiras de rodas, próteses, comunicação aumentativa e alternativa, entre outros.</p>
+
+          <div class="card">
+            <button class="btn" id="goToConvivencia" disabled>Seguir para Convivência →</button>
+            <span class="chip">Avance para a dinâmica e ganhe pontos para liberar esta opção</span>
+          </div>
+        </section>
+
+        <section id="conceitos-acessibilidade" class="tab-panel" role="tabpanel" hidden>
+          <h2>Acessibilidade — Tipos</h2>
+          <p>Acessibilidade é a garantia de que pessoas com deficiência possam usar, de forma autônoma e segura, espaços, transportes, informações, e tecnologias. É a eliminação de barreiras para que todos possam participar em igualdade de condições.</p>
+          <ul class="grid">
+            <li class="card"><strong>Arquitetônica</strong>: espaços e edificações acessíveis (rampas, elevadores, sanitários adaptados).</li>
+            <li class="card"><strong>Urbanística</strong>: calçadas, praças, mobiliário urbano e sinalização.</li>
+            <li class="card"><strong>Nos transportes</strong>: veículos e plataformas acessíveis.</li>
+            <li class="card"><strong>Comunicacional</strong>: LIBRAS, legendas, audiodescrição.</li>
+            <li class="card"><strong>Digital</strong>: sites/apps compatíveis com leitores de tela e padrões de acessibilidade.</li>
+            <li class="card"><strong>Metodológica</strong>: adaptação de métodos e processos.</li>
+            <li class="card"><strong>Programática</strong>: normas e políticas inclusivas.</li>
+            <li class="card"><strong>Atitudinal</strong>: comportamento respeitoso, sem preconceito.</li>
+          </ul>
+        </section>
+
+        <section id="conceitos-barreiras" class="tab-panel" role="tabpanel" hidden>
+          <h2>Barreiras — Tipos</h2>
+          <p>Barreiras são obstáculos ou atitudes que impedem a plena participação de pessoas com deficiência na sociedade. A Lei Brasileira de Inclusão (LBI) define vários tipos para facilitar sua identificação e eliminação.</p>
+          <ul class="grid">
+            <li class="card"><strong>Arquitetônicas</strong>: degraus sem alternativa, portas estreitas.</li>
+            <li class="card"><strong>Urbanísticas</strong>: calçadas irregulares, ausência de piso tátil.</li>
+            <li class="card"><strong>Nos Transportes</strong>: falta de acessibilidade em ônibus/estações.</li>
+            <li class="card"><strong>Nas Comunicações e Informação</strong>: ausência de Libras, legendas, textos alternativos.</li>
+            <li class="card"><strong>Atitudinais</strong>: estigmas, infantilização, piedade.</li>
+            <li class="card"><strong>Tecnológicas</strong>: sistemas incompatíveis com tecnologias assistivas.</li>
+          </ul>
+        </section>
+
+        <section id="conceitos-quiz" class="tab-panel" role="tabpanel" hidden>
+          <h2>Dinâmica Rápida</h2>
+          <div class="card">
+            <div class="question"><strong>1)</strong> “Falta de legendas em vídeos” é um exemplo de:</div>
+            <div class="options" role="radiogroup">
+              <button class="option" data-correct="true">Barreira nas comunicações e informação</button>
+              <button class="option">Barreira urbanística</button>
+            </div>
+          </div>
+          <div class="card">
+            <div class="question"><strong>2)</strong> “LIBRAS, legendas e audiodescrição” são exemplos de:</div>
+            <div class="options" role="radiogroup">
+              <button class="option" data-correct="true">Acessibilidade comunicacional</button>
+              <button class="option">Acessibilidade arquitetônica</button>
+            </div>
+          </div>
+          <button class="btn" id="submitQuizConceitos">Enviar respostas</button>
+          <div id="quizResultConceitos" aria-live="polite" style="margin-top:.5rem"></div>
+        </section>
+      </div>
+
+      <div class="tabs subtabs" id="convivenciaSection" hidden>
+        <div class="tab-list bar-convivencia" role="tablist" aria-label="Dicas de Convivência">
+          <button role="tab" aria-selected="true" aria-controls="visual" style="background:var(--c-visual)">Visual</button>
+          <button role="tab" aria-selected="false" aria-controls="fisica" style="background:var(--c-fisica)">Física</button>
+          <button role="tab" aria-selected="false" aria-controls="auditiva" style="background:var(--c-auditiva)">Auditiva</button>
+          <button role="tab" aria-selected="false" aria-controls="intelectual" style="background:var(--c-intelectual)">Intelectual</button>
+          <button role="tab" aria-selected="false" aria-controls="psicossocial" style="background:var(--c-psico)">Mental/Psicossocial</button>
+          <button role="tab" aria-selected="false" aria-controls="multiplas" style="background:var(--c-multiplas)">Múltiplas</button>
+        </div>
+
+        <section id="visual" class="tab-panel" role="tabpanel">
+          <h3>Dicas — Deficiência Visual</h3>
+          <ul>
+            <li>Apresente-se e fale diretamente com a pessoa; descreva ambientes e alterações no layout.</li>
+            <li>Ofereça o braço para guiar e indique degraus/obstáculos; mantenha portas/janelas encostadas.</li>
+            <li>Descreva imagens e elementos visuais relevantes.</li>
+          </ul>
+
+          <div class="card">
+            <div class="question">Em um corredor estreito, a pessoa guia deve posicionar o braço para trás para a pessoa cega passar para trás. Atitude correta?</div>
+            <div class="options">
+              <button class="option" data-correct="true">Sim, é o procedimento recomendado</button>
+              <button class="option" data-correct="false">Não, devem andar lado a lado</button>
+            </div>
+          </div>
+        </section>
+
+        <section id="fisica" class="tab-panel" role="tabpanel" hidden>
+          <h3>Dicas — Deficiência Física</h3>
+          <ul>
+            <li>Converse no mesmo nível dos olhos; não se apoie na cadeira de rodas.</li>
+            <li>Ofereça ajuda, pergunte “como ajudar” e respeite a autonomia.</li>
+            <li>Cheque acessibilidade de eventos e respeite banheiros adaptados.</li>
+          </ul>
+          <div class="card">
+            <div class="question">Antes de empurrar a cadeira de rodas, você deve confirmar se a ajuda é necessária e se a pessoa está bem acomodada. Correto?</div>
+            <div class="options">
+              <button class="option" data-correct="true">Correto</button>
+              <button class="option" data-correct="false">Desnecessário</button>
+            </div>
+          </div>
+        </section>
+
+        <section id="auditiva" class="tab-panel" role="tabpanel" hidden>
+          <h3>Dicas — Deficiência Auditiva/Surdez</h3>
+          <ul>
+            <li>Fale de frente, não cubra a boca e prefira locais iluminados.</li>
+            <li>Não grite; articule bem as palavras; confirme compreensão.</li>
+            <li>Use escrita quando necessário e considere aprender LIBRAS.</li>
+          </ul>
+          <div class="card">
+            <div class="question">Você cobre a boca enquanto fala com uma pessoa que faz leitura labial. Correto?</div>
+            <div class="options">
+              <button class="option" data-correct="false">Sim</button>
+              <button class="option" data-correct="true">Não, a boca deve ficar visível</button>
+            </div>
+          </div>
+        </section>
+
+        <section id="intelectual" class="tab-panel" role="tabpanel" hidden>
+          <h3>Dicas — Deficiência Intelectual</h3>
+          <ul>
+            <li>Use linguagem simples, frases curtas e exemplos concretos.</li>
+            <li>Ofereça instruções passo a passo e confirme entendimento.</li>
+            <li>Permita tempo extra para resposta e evite sobrecarga de informações.</li>
+          </ul>
+          <div class="card">
+            <div class="question">Ao ensinar uma nova tarefa, é melhor mostrar passos curtos e verificar a compreensão a cada etapa. Correto?</div>
+            <div class="options">
+              <button class="option" data-correct="true">Sim, favorece a aprendizagem</button>
+              <button class="option" data-correct="false">Não, explique tudo de uma vez</button>
+            </div>
+          </div>
+        </section>
+
+        <section id="psicossocial" class="tab-panel" role="tabpanel" hidden>
+          <h3>Dicas — Deficiência Mental/Psicossocial</h3>
+          <ul>
+            <li>Promova ambiente previsível e respeite sinais de fadiga/estresse.</li>
+            <li>Evite interrupções bruscas; ofereça pausas e espaços tranquilos.</li>
+            <li>Use comunicação empática, sem julgamentos.</li>
+          </ul>
+          <div class="card">
+            <div class="question">Alguém com transtorno de ansiedade demonstra sobrecarga em reunião. Você oferece pausa e reduz estímulos. Correto?</div>
+            <div class="options">
+              <button class="option" data-correct="true">Correto</button>
+              <button class="option" data-correct="false">Não, siga a reunião</button>
+            </div>
+          </div>
+        </section>
+
+        <section id="multiplas" class="tab-panel" role="tabpanel" hidden>
+          <h3>Dicas — Deficiências Múltiplas</h3>
+          <ul>
+            <li>Combine recursos (ex.: apoio de mobilidade + comunicação alternativa).</li>
+            <li>Faça adaptações graduais e personalize estratégias com a pessoa.</li>
+            <li>Coordene equipe interdisciplinar quando possível.</li>
+          </ul>
+          <div class="card">
+            <div class="question">Para uma pessoa com baixa visão e limitação motora, você combina textos ampliados e teclado adaptado. Correto?</div>
+            <div class="options">
+              <button class="option" data-correct="true">Sim, combinação é essencial</button>
+              <button class="option" data-correct="false">Não, escolha só um recurso</button>
+            </div>
+          </div>
+
+          
+      </div>
+    </main>
+
+    <footer>
+      <p>* INCLU+ FUNCIONA APENAS PARA FINS EDUCACIONAIS — <a href="" target="_blank" rel="noopener"></a></p>
+    </footer>
+  </div>
+
+  <script src="https://vlibras.gov.br/app/vlibras-plugin.js"></script>
+  <script>new window.VLibras.Widget('https://vlibras.gov.br/app');</script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.9.2/html2pdf.bundle.min.js"></script>
+  <script>
+    // ===== Dataset parcial da LBI (Lei nº 13.146/2015) - Agora com mais artigos =====
+    const lbiArticles = [
+      {numero:"Art. 1º", titulo:"Finalidade", texto:"Esta Lei institui a Lei Brasileira de Inclusão da Pessoa com Deficiência (Estatuto da Pessoa com Deficiência), destinada a assegurar e a promover, em condições de igualdade, o exercício dos direitos e das liberdades fundamentais por pessoa com deficiência, visando a sua inclusão social e cidadania."},
+      {numero:"Art. 2º", titulo:"Conceito de pessoa com deficiência", texto:"Considera-se pessoa com deficiência aquela que tem impedimento de longo prazo de natureza física, mental, intelectual ou sensorial, o qual, em interação com uma ou mais barreiras, pode obstruir sua participação plena e efetiva na sociedade em igualdade de condições com as demais pessoas."},
+      {numero:"Art. 3º", titulo:"Conceitos", texto:"Para fins desta Lei, consideram-se: I - acessibilidade; II - desenho universal; III - tecnologia assistiva ou ajuda técnica; IV - barreiras (urbanísticas, arquitetônicas, nos transportes, nas comunicações e informação, atitudinais e tecnológicas)."},
+      {numero:"Art. 4º", titulo:"Igualdade e não discriminação", texto:"Toda pessoa com deficiência tem direito à igualdade de oportunidades com as demais pessoas e não sofrerá nenhuma espécie de discriminação."},
+      {numero:"Art. 5º", titulo:"Direito à acessibilidade", texto:"A acessibilidade é condição para o exercício dos direitos e liberdades fundamentais."},
+      {numero:"Art. 8º", titulo:"Dever do Estado e da sociedade", texto:"É dever do Estado, da sociedade e da família assegurar à pessoa com deficiência, com prioridade, a efetivação dos direitos referentes à vida, à saúde, à educação, à habitação, ao transporte, ao trabalho, à previdência social, à assistência social, à cultura, ao desporto, ao turismo, ao lazer, à informação, à comunicação, à acessibilidade, ao acesso à justiça e outros."},
+      {numero:"Art. 18", titulo:"Saúde", texto:"A atenção à saúde da pessoa com deficiência será garantida em todos os níveis e modalidades, incluindo prevenção, diagnóstico, tratamento, reabilitação, cuidados paliativos e serviços de apoio, para que possa alcançar o máximo de autonomia possível."},
+      {numero:"Art. 28", titulo:"Educação", texto:"O sistema educacional inclusivo em todos os níveis e modalidades deve assegurar condições de acesso, permanência, participação e aprendizagem."},
+      {numero:"Art. 34", titulo:"Trabalho", texto:"A pessoa com deficiência tem direito ao trabalho de sua livre escolha e aceitação, em ambiente acessível e inclusivo."},
+      {numero:"Art. 37", titulo:"Acessibilidade no trabalho", texto:"É dever dos empregadores garantir ambientes de trabalho acessíveis e inclusivos, com adaptações razoáveis."},
+      {numero:"Art. 44", titulo:"Comunicação e informação", texto:"Devem ser garantidos meios e recursos de acessibilidade para a comunicação e a informação."},
+      {numero:"Art. 51", titulo:"Transporte", texto:"É assegurado o acesso da pessoa com deficiência, em igualdade de condições com as demais pessoas, ao transporte e à mobilidade em geral, com prioridade em todas as suas modalidades."},
+      {numero:"Art. 93", titulo:"Acessibilidade em sites", texto:"Os sítios de informações mantidos por empresas com sede ou representação no País ou por órgãos do poder público, a partir da publicação desta Lei, devem ser acessíveis."},
+    ];
+  </script>
+
+  <script>
+    (function(){
+      // Sons
+      const sndClick = new Audio('https://actions.google.com/sounds/v1/cartoon/wood_plank_flicks.ogg');
+
+      // ===== Estado global / gamificação =====
+      let points = 0;
+      const pointsEl = document.getElementById('points');
+      const levelEl = document.getElementById('level');
+      const goToConvivenciaBtn = document.getElementById('goToConvivencia');
+      const goToLBIBtn = document.getElementById('goToLBI');
+      const quizResultConceitos = document.getElementById('quizResultConceitos');
+      const quizResultsConvivencia = {}; // Armazena o estado das respostas por seção
+      const numConvivenciaSections = document.querySelectorAll('#convivenciaSection .tab-list button').length;
+
+      function addPoints(n){
+        points += n;
+        pointsEl.textContent = 'Pontos: ' + points;
+        updateLevel();
+        localStorage.setItem('points', points);
+      }
+
+      function updateLevel(){
+        const lvl = points < 30 ? 'Iniciante' : points < 80 ? 'Intermediário' : 'Especialista';
+        levelEl.textContent = 'Nível: ' + lvl;
+      }
+
+      function resetApp() {
+        if (!confirm("Tem certeza que deseja reiniciar a experiência? Todo o seu progresso será perdido.")) {
+            return;
+        }
+        localStorage.clear();
+        points = 0;
+        pointsEl.textContent = 'Pontos: 0';
+        updateLevel();
+        
+        // Resetar botões de navegação
+        goToConvivenciaBtn.disabled = true;
+        goToConvivenciaBtn.textContent = 'Seguir para Convivência →';
+        goToConvivenciaBtn.parentNode.querySelector('.chip').textContent = 'Avance para a dinâmica e ganhe pontos para liberar esta opção';
+        goToLBIBtn.disabled = true;
+        goToLBIBtn.textContent = 'Seguir para Consultas na LBI →';
+        goToLBIBtn.parentNode.querySelector('.chip').textContent = 'Para liberar, responda todas as perguntas nas outras abas de Convivência';
+
+        // Resetar quizzes
+        document.querySelectorAll('.option').forEach(opt => {
+          opt.setAttribute('aria-pressed', 'false');
+          const feedback = opt.querySelector('.feedback');
+          if (feedback) feedback.remove();
+        });
+        document.getElementById('quizResultConceitos').textContent = '';
+        
+        // Ocultar seções
+        document.getElementById('convivenciaSection').hidden = true;
+        document.getElementById('lbiSection').hidden = true;
+
+        // Voltar para a primeira aba
+        document.querySelector('#conceitosSection [role="tab"][aria-selected="true"]').setAttribute('aria-selected', 'false');
+        document.querySelector('#conceitosSection .tab-panel:not([hidden])').hidden = true;
+        document.querySelector('#conceitosSection [aria-controls="conceitos"]').setAttribute('aria-selected', 'true');
+        document.getElementById('conceitos').hidden = false;
+        
+        alert("reiniciado com sucesso!");
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      document.getElementById('resetApp').addEventListener('click', resetApp);
+
+      // Restaurar pontos do armazenamento local
+      const savedPoints = Number(localStorage.getItem('points'));
+      if (!Number.isNaN(savedPoints) && savedPoints > 0) {
+        points = savedPoints;
+        pointsEl.textContent = 'Pontos: ' + points;
+        updateLevel();
+        // Habilitar botões se o progresso já existia
+        if (points > 5) { // Supondo que 5 pontos é o mínimo para o primeiro quiz
+            goToConvivenciaBtn.disabled = false;
+        }
+        // Lógica para o segundo botão é mais complexa e depende de respostas, então não vamos habilitar automaticamente.
+      }
+
+
+      // ===== Acessibilidade =====
+      const fontSlider = document.getElementById('fontSize');
+      const inc = document.getElementById('increase');
+      const dec = document.getElementById('decrease');
+      const contrast = document.getElementById('contrastToggle');
+      const dys = document.getElementById('dyslexicToggle');
+      const ttsToggle = document.getElementById('ttsToggle');
+      const playNarration = document.getElementById('playNarration');
+      const synth = window.speechSynthesis;
+
+      function setFont(px){
+        document.body.style.fontSize = px + 'px';
+        fontSlider.value = px;
+        localStorage.setItem('fontsize', px);
+      }
+      setFont(Number(localStorage.getItem('fontsize')) || 16);
+      fontSlider.addEventListener('input', e => setFont(Number(e.target.value)));
+      inc.addEventListener('click', () => {
+        sndClick.play();
+        setFont(Math.min(28, (parseInt(getComputedStyle(document.body).fontSize) || 16) + 2));
+      });
+      dec.addEventListener('click', () => {
+        sndClick.play();
+        setFont(Math.max(12, (parseInt(getComputedStyle(document.body).fontSize) || 16) - 2));
+      });
+      contrast.addEventListener('click', () => {
+        sndClick.play();
+        const dc = document.documentElement;
+        dc.dataset.theme = dc.dataset.theme === 'high-contrast' ? '' : 'high-contrast';
+        localStorage.setItem('contrast', dc.dataset.theme);
+      });
+      if (localStorage.getItem('contrast') === 'high-contrast') {
+        document.documentElement.dataset.theme = 'high-contrast';
+      }
+      dys.addEventListener('click', () => {
+        sndClick.play();
+        document.body.classList.toggle('open-dyslexic');
+        localStorage.setItem('dys', document.body.classList.contains('open-dyslexic'));
+      });
+      if (localStorage.getItem('dys') === 'true') {
+        document.body.classList.add('open-dyslexic');
+      }
+
+      function speak(text) {
+        if (!synth) {
+          alert(' voz não suportada neste navegador.');
+          return;
+        }
+        synth.cancel();
+        const utterance = new SpeechSynthesisUtterance(text.slice(0, 4000));
+        utterance.lang = 'pt-BR';
+        synth.speak(utterance);
+      }
+      ttsToggle.addEventListener('click', () => {
+        sndClick.play();
+        speak(document.getElementById('main').innerText);
+      });
+      playNarration.addEventListener('click', () => {
+        sndClick.play();
+        const visiblePanel = document.querySelector('[role="tabpanel"]:not([hidden])');
+        if (visiblePanel) {
+          speak(visiblePanel.innerText);
+        }
+      });
+
+      // ===== Tabs (genéricas) =====
+      function setupTabs(containerId) {
+        const container = document.getElementById(containerId);
+        if (!container) return;
+        const tabs = [...container.querySelectorAll('[role="tab"]')];
+        const panels = [...container.querySelectorAll('.tab-panel')];
+        tabs.forEach(tab => {
+          tab.addEventListener('click', () => {
+            sndClick.play();
+            tabs.forEach(t => t.setAttribute('aria-selected', 'false'));
+            panels.forEach(p => p.hidden = true);
+            tab.setAttribute('aria-selected', 'true');
+            const panelId = tab.getAttribute('aria-controls');
+            const panel = document.getElementById(panelId);
+            if (panel) {
+              panel.hidden = false;
+              panel.scrollIntoView({ behavior: 'smooth' });
+            }
+          });
+        });
+      }
+
+      setupTabs('conceitosSection');
+      setupTabs('convivenciaSection');
+      setupTabs('lbiSection');
+
+      // ===== Dinâmicas e Quizzes =====
+      function handleQuizSubmission(quizSectionId, pointsPerCorrect, nextButton, unlockCondition) {
+        const quizContainer = document.getElementById(quizSectionId);
+        const options = quizContainer.querySelectorAll('.options');
+        let correctCount = 0;
+        let answeredCount = 0;
+        let totalQuestions = options.length;
+
+        options.forEach(group => {
+          const selectedOption = group.querySelector('[aria-pressed="true"]');
+          if (selectedOption) {
+            answeredCount++;
+            if (selectedOption.dataset.correct === 'true') {
+              correctCount++;
+            }
+          }
+        });
+
+        if (answeredCount !== totalQuestions) {
+          alert('Por favor, responda a todas as perguntas antes de enviar.');
+          return;
+        }
+
+        const score = correctCount * pointsPerCorrect;
+        quizResultConceitos.textContent = `Você acertou ${correctCount} de ${totalQuestions}. (+${score} pts)`;
+        addPoints(score);
+        nextButton.disabled = false;
+        nextButton.textContent = 'Parabéns! ' + nextButton.textContent;
+      }
+
+      // Quiz de Conceitos
+      document.getElementById('submitQuizConceitos').addEventListener('click', () => {
+        const totalQuestions = document.querySelectorAll('#conceitos-quiz .card').length;
+        const correctAnswers = document.querySelectorAll('#conceitos-quiz .options [aria-pressed="true"][data-correct="true"]').length;
+        const answeredQuestions = document.querySelectorAll('#conceitos-quiz .options [aria-pressed="true"]').length;
+
+        if (answeredQuestions !== totalQuestions) {
+          alert('Por favor, responda a todas as perguntas antes de enviar.');
+          return;
+        }
+
+        const score = correctAnswers * 5;
+        quizResultConceitos.textContent = `Você acertou ${correctAnswers} de ${totalQuestions}. (+${score} pts)`;
+        addPoints(score);
+        goToConvivenciaBtn.disabled = false;
+        goToConvivenciaBtn.parentNode.querySelector('.chip').textContent = '+10 pontos ao avançar';
+      });
+
+      // Lógica das perguntas de convivência
+      function checkAllConvivenciaQuizzes() {
+        const totalSections = document.querySelectorAll('#convivenciaSection .tab-panel').length;
+        let completedSections = 0;
+        document.querySelectorAll('#convivenciaSection .tab-panel').forEach(panel => {
+          const sectionId = panel.id;
+          const options = panel.querySelectorAll('.options');
+          if (options.length > 0) {
+            const selectedOption = options[0].querySelector('[aria-pressed="true"]');
+            if (selectedOption) {
+              quizResultsConvivencia[sectionId] = true;
+            } else {
+              quizResultsConvivencia[sectionId] = false;
+            }
+          } else {
+            quizResultsConvivencia[sectionId] = true;
+          }
+        });
+
+        const allAnswered = Object.values(quizResultsConvivencia).every(result => result === true);
+        if (allAnswered) {
+          goToLBIBtn.disabled = false;
+          goToLBIBtn.parentNode.querySelector('.chip').textContent = '+20 pontos ao avançar';
+        }
+      }
+
+      // tornar opções selecionáveis e verificar o progresso
+      document.querySelectorAll('.option').forEach(opt => {
+        opt.setAttribute('role', 'button');
+        opt.setAttribute('tabindex', '0');
+        function toggle(){
+          sndClick.play();
+          const group = opt.closest('.options');
+          group.querySelectorAll('.option').forEach(o => o.setAttribute('aria-pressed', 'false'));
+          opt.setAttribute('aria-pressed', 'true');
+
+          const parentSection = opt.closest('.tab-panel');
+          if (parentSection.id !== 'conceitos-quiz') {
+            const isCorrect = opt.dataset.correct === 'true';
+            const feedback = isCorrect ? '✅ Resposta correta!' : '❌ Resposta incorreta.';
+            if (!opt.querySelector('.feedback')) {
+              const feedbackSpan = document.createElement('span');
+              feedbackSpan.textContent = feedback;
+              feedbackSpan.classList.add('feedback');
+              opt.appendChild(feedbackSpan);
+            }
+            if (isCorrect) {
+              addPoints(5);
+            }
+            checkAllConvivenciaQuizzes();
+          }
+        }
+        opt.addEventListener('click', toggle);
+        opt.addEventListener('keydown', e => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            toggle();
+          }
+        });
+      });
+
+      // Navegação por etapas
+      const convivenciaSection = document.getElementById('convivenciaSection');
+      const lbiSection = document.getElementById('lbiSection');
+      document.getElementById('goToConvivencia').addEventListener('click', () => {
+        sndClick.play();
+        convivenciaSection.hidden = false;
+        addPoints(10);
+        convivenciaSection.scrollIntoView({ behavior: 'smooth' });
+      });
+      document.getElementById('goToLBI').addEventListener('click', () => {
+        sndClick.play();
+        lbiSection.hidden = false;
+        addPoints(20);
+        lbiSection.scrollIntoView({ behavior: 'smooth' });
+      });
+
+      // ===== Pesquisa LBI =====
+      function normalize(s){
+        return s.toLowerCase().normalize('NFD').replace(/\p{Diacritic}/gu, '');
+      }
+
+      function searchLBI(query){
+        const q = normalize(query);
+        const hits = lbiArticles.filter(a => normalize(a.numero + ' ' + a.titulo + ' ' + a.texto).includes(q));
+        return hits;
+      }
+
+      document.getElementById('btnSearch').addEventListener('click', () => {
+        const q = document.getElementById('q').value.trim();
+        if (!q) {
+          alert('Digite um termo de pesquisa.');
+          return;
+        }
+        const res = searchLBI(q);
+        const box = document.getElementById('searchResults');
+        if (res.length === 0) {
+          box.innerHTML = '<p>Nenhum resultado encontrado.</p>';
+          localStorage.removeItem('lastLbiSearch');
+          return;
+        }
+        box.innerHTML = res.map(a => `<div class="card"><strong>${a.numero} — ${a.titulo}</strong><p>${a.texto}</p></div>`).join('');
+        localStorage.setItem('lastLbiSearch', JSON.stringify(res));
+        addPoints(5);
+      });
+
+      // Lista de artigos (filtro)
+      function renderArticles(filter){
+        const list = document.getElementById('articlesList');
+        const arr = filter ? searchLBI(filter) : lbiArticles;
+        list.innerHTML = arr.map(a => `<div class="card"><strong>${a.numero} — ${a.titulo}</strong><p>${a.texto}</p></div>`).join('');
+      }
+      renderArticles('');
+      document.getElementById('filterArt').addEventListener('input', e => renderArticles(e.target.value));
+
+      // ===== Gerar .doc (Word) - Lógica aprimorada =====
+      const selectParecer = document.getElementById('selectParecer');
+      const lastSearchContainer = document.getElementById('lastSearchContainer');
+      const customSearchContainer = document.getElementById('customSearchContainer');
+      const respostaParecerLast = document.getElementById('respostaParecerLast');
+      const respostaParecerCustom = document.getElementById('respostaParecerCustom');
+      const qParecer = document.getElementById('qParecer');
+      const btnSearchParecer = document.getElementById('btnSearchParecer');
+
+      // Preencher com a última pesquisa salva ao carregar a página
+      function fillLastSearchParecer() {
+        const lastSearch = JSON.parse(localStorage.getItem('lastLbiSearch'));
+        if (lastSearch && lastSearch.length > 0) {
+          const text = lastSearch.map(a => `${a.numero} - ${a.titulo}\n${a.texto}`).join('\n\n');
+          respostaParecerLast.value = text;
+        } else {
+          respostaParecerLast.value = 'Nenhuma pesquisa anterior encontrada. Use a aba "Pesquisa na LBI" ou a opção "Pesquisa manual".';
+          selectParecer.value = 'custom';
+          lastSearchContainer.hidden = true;
+          customSearchContainer.hidden = false;
+        }
+      }
+      fillLastSearchParecer();
+
+      selectParecer.addEventListener('change', () => {
+        if (selectParecer.value === 'lastSearch') {
+          lastSearchContainer.hidden = false;
+          customSearchContainer.hidden = true;
+        } else {
+          lastSearchContainer.hidden = true;
+          customSearchContainer.hidden = false;
+        }
+      });
+
+      btnSearchParecer.addEventListener('click', () => {
+        const q = qParecer.value.trim();
+        if (!q) {
+          alert('Digite um termo de pesquisa.');
+          return;
+        }
+        const res = searchLBI(q);
+        if (res.length > 0) {
+          const text = res.map(a => `${a.numero} - ${a.titulo}\n${a.texto}`).join('\n\n');
+          respostaParecerCustom.value = text;
+          addPoints(5);
+        } else {
+          respostaParecerCustom.value = 'Nenhum resultado encontrado. Tente outro termo.';
+        }
+      });
+
+      document.getElementById('btnGerarDoc').addEventListener('click', () => {
+        sndClick.play();
+        const nome = document.getElementById('nomeParecer').value || 'Interessado(a)';
+        const data = document.getElementById('dataParecer').value || new Date().toLocaleDateString('pt-BR');
+        const assunto = document.getElementById('assuntoParecer').value || 'Consulta sobre LBI';
+        const corpo = selectParecer.value === 'lastSearch' ? respostaParecerLast.value : respostaParecerCustom.value;
+        const html = `<!DOCTYPE html><html><head><meta charset="utf-8"><title>Parecer</title></head><body>
+          <h1>Parecer Técnico</h1>
+          <p><strong>Assunto:</strong> ${assunto}</p>
+          <p><strong>Data:</strong> ${data}</p>
+          <p><strong>Solicitante:</strong> ${nome}</p>
+          <hr />
+          <div>${corpo.replace(/\n/g, '<br>')}</div>
+          <hr />
+          <small>Base legal: Lei Brasileira de Inclusão (Lei nº 13.146/2015).</small>
+        </body></html>`;
+        const blob = new Blob([html], { type: 'application/msword' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'parecer_lbi.doc';
+        a.click();
+        URL.revokeObjectURL(url);
+        addPoints(10);
+      });
+
+      // ===== Geração de Certificado (PDF) =====
+      document.getElementById('btnGerarCertificado').addEventListener('click', () => {
+        const nome = document.getElementById('nomeCertificado').value.trim();
+        const data = document.getElementById('dataCertificado').value || new Date().toLocaleDateString('pt-BR');
+
+        if (!nome) {
+            alert("Por favor, preencha seu nome para gerar o certificado.");
+            return;
+        }
+
+        const formattedDate = new Date(data + 'T12:00:00Z').toLocaleDateString('pt-BR', { year: 'numeric', month: 'long', day: 'numeric' });
+
+        const certificateContent = `
+            <div class="certificado" style="font-family: 'Times New Roman', serif; border: 10px solid #1565c0; padding: 40px; margin: 20px auto; width: 100%; max-width: 800px; box-sizing: border-box; text-align: center; background: linear-gradient(to bottom, #ffffff 0%, #f0f0f0 100%); box-shadow: 0 4px 8px rgba(0,0,0,0.1); position: relative;">
+                <div class="logo" style="position: absolute; top: 20px; right: 20px; font-size: 1.5rem; font-weight: bold; color: #00bfa5;">Reallyme</div>
+                <h1 style="font-size: 2.5rem; color: #ef6c00; text-transform: uppercase; margin-bottom: 5px; border-bottom: 2px solid #ef6c00; padding-bottom: 10px;">Certificado de Conclusão</h1>
+                <p style="font-size: 1.1rem; line-height: 1.6; color: #111827;">Conferimos este certificado a</p>
+                <div class="nome-aluno" style="font-size: 2rem; color: #00897b; font-weight: bold; margin: 20px 0; text-transform: capitalize;">${nome}</div>
+                <p style="font-size: 1.1rem; line-height: 1.6; color: #111827;">pela conclusão da experiência interativa da Plataforma de Inclusão e Acessibilidade, demonstrando um notável comprometimento e dedicação ao aprendizado sobre os conceitos da Lei Brasileira de Inclusão, dicas de convivência e a importância da acessibilidade para uma sociedade mais equitativa.</p>
+                <p style="font-size: 1.1rem; line-height: 1.6; color: #111827;">Carga horária estimada: 8 horas.</p>
+                <p style="font-size: 1.1rem; line-height: 1.6; color: #111827; margin-top: 30px;">Em reconhecimento ao seu empenho em construir um futuro mais inclusivo para todos. Uma verdadeira inspiração!</p>
+                <p style="font-size: 1.1rem; line-height: 1.6; color: #111827;">Emitido em: ${formattedDate}</p>
+                <div class="assinatura" style="margin-top: 50px; text-align: center;">
+                    <hr style="width: 250px; margin: 0 auto; border: 1px solid #6b7280;"/>
+                    <p style="margin: 5px 0 0; font-style: italic; color: #111827;">Bruno Reallyme</p>
+                    <p style="margin: 0; font-size: 0.9rem; color: #6b7280;">Criador da Plataforma</p>
+                </div>
+            </div>
+        `;
+
+        const element = document.createElement('div');
+        element.innerHTML = certificateContent;
+        
+        html2pdf(element, {
+            margin: 10,
+            filename: `certificado-${nome.replace(/\s+/g, '_')}.pdf`,
+            image: { type: 'jpeg', quality: 0.98 },
+            html2canvas: { scale: 2, logging: true, dpi: 192, letterRendering: true },
+            jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+        });
+        
+        addPoints(50); // Pontos extras pela conclusão e emissão do certificado
+        alert("Certificado gerado e pronto para download!");
+      });
+
+    })();
+  </script>
+</body>
+</html>
